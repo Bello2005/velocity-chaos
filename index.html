@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Velocity Chaos: Beyond Speed</title>
+<meta name="claude:search" content="Velocity Chaos es un videojuego de carreras arcade 3D en el navegador. Se elige entre seis vehículos futuristas y cinco mundos (ciudad de neón, volcanes, islas flotantes, selva bioluminiscente y vacío cuántico) y se compite contra cinco rivales con derrapes, turbo, acrobacias y diez poderes. Estilo kart de combate y carreras antigravedad, con estética neón oscura y vibrante.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<link rel="stylesheet" href="css/ui.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
+</head>
+<body>
+<canvas id="view" aria-label="Vista 3D del juego"></canvas>
+<div id="fade"></div>
+
+<section id="boot" class="screen show"><div class="logo big"><b>VELOCITY</b><i>CHAOS</i></div><div class="bar"><span id="bootbar"></span></div><p id="bootmsg">Calentando motores</p></section>
+
+<section id="home" class="screen">
+  <h1 class="logo big"><b>VELOCITY</b><i>CHAOS</i></h1>
+  <p class="lead">Cinco dimensiones. Diez poderes. Ninguna regla sensata.</p>
+  <nav class="menu">
+    <button id="b-play" class="cta">Jugar</button><div class="sub">
+    <button id="b-duo">Dos jugadores</button>
+    <button id="b-mine">Crear pista</button>
+    <button id="b-tapes">Repeticiones</button>
+    <button id="b-cup">Campeonato</button>
+    <button id="b-garage">Garaje</button>
+    <button id="b-quick">Carrera sorpresa</button>
+    <button id="b-profile">Logros y marcas</button>
+    <button id="b-controls">Controles</button>
+    <button id="b-settings">Ajustes</button></div>
+  </nav>
+</section>
+
+<section id="car" class="screen">
+  <header><button class="back" id="car-back">Volver</button><h2 id="car-h">Elige tu vehículo</h2></header>
+  <div class="info"><h3 id="car-name"></h3><p id="car-tag"></p><dl id="car-bars"></dl><div class="abil"><strong id="car-abil"></strong><span id="car-abiltext"></span></div><button id="car-custom">Personalizar</button></div>
+  <div class="picker"><button id="car-prev" class="arrow" aria-label="Vehículo anterior"></button><div id="car-dots" class="dots"></div><button id="car-next" class="arrow r" aria-label="Vehículo siguiente"></button></div>
+  <footer><button id="car-ok" class="cta">Elegir circuito</button></footer>
+</section>
+
+<section id="track" class="screen">
+  <header><button class="back" data-to="car">Volver</button><h2>Elige el circuito</h2><button id="tr-mine" class="back aside">Mis pistas</button></header>
+  <div class="info"><h3 id="tr-name"></h3><p id="tr-tag"></p><dl class="facts" id="tr-facts"></dl></div>
+  <p id="tr-mode" class="modeinfo"></p>
+  <div class="opts"><div class="seg" id="o-mode" role="group" aria-label="Modo de juego"></div><div class="seg" id="o-diff" role="group" aria-label="Dificultad"></div><div class="seg" id="o-laps" role="group" aria-label="Vueltas"></div><div class="seg" id="o-split" role="group" aria-label="División de pantalla"></div><div class="seg" id="o-events" role="group" aria-label="Eventos del circuito"></div></div>
+  <div class="cards" id="tr-cards"></div>
+  <footer><button id="tr-ok" class="cta">Correr</button></footer>
+</section>
+
+<section id="garage" class="screen">
+  <header><button class="back" data-to="home">Volver</button><h2>Garaje</h2><b class="credits"><span id="g-credits"></span> créditos</b></header>
+  <div class="info gar"><h3 id="g-name"></h3><div class="seg cats" id="g-cats" role="group" aria-label="Categoría"></div><div class="swatches" id="g-items"></div><div class="buyrow"><button id="g-buy" class="cta"></button><span id="g-note"></span></div></div>
+  <div class="picker gp"><button id="g-prev" class="arrow" aria-label="Vehículo anterior"></button><button id="g-next" class="arrow r" aria-label="Vehículo siguiente"></button></div>
+  <footer class="tests"><button data-morph="glide">Ver alas</button><button data-morph="hover">Ver antigravedad</button><button data-morph="chaos">Ver Chaos</button></footer>
+</section>
+
+<section id="cups" class="screen">
+  <header><button class="back" data-to="home">Volver</button><h2>Campeonato</h2><b class="credits"><span id="c-credits"></span> créditos</b></header>
+  <div class="cuplist" id="cup-list"></div>
+</section>
+
+<section id="profile" class="screen">
+  <header><button class="back" data-to="home">Volver</button><h2>Logros y marcas</h2></header>
+  <div class="prof"><dl class="facts" id="pf-stats"></dl><ul id="pf-ach"></ul></div>
+</section>
+
+<section id="mine" class="screen">
+  <header><button class="back" data-to="home">Volver</button><h2>Mis pistas</h2></header>
+  <div class="btns mk"><button class="cta" id="mk-draw">Dibujar pista</button><button id="mk-rand">Una al azar</button><button id="mk-code">Usar un código</button></div>
+  <p id="mk-empty">Todavía no tienes pistas. Dibuja una con el dedo o el mouse: el juego la arregla para que se pueda correr.</p>
+  <div class="mylist" id="mk-list"></div>
+</section>
+
+<section id="tapes" class="screen">
+  <header><button class="back" data-to="home">Volver</button><h2>Repeticiones</h2></header>
+  <div class="btns mk"><button id="tp-open">Abrir archivo</button><input type="file" id="tp-file" accept=".json,application/json" hidden><p id="tp-msg" role="status"></p></div>
+  <p id="tp-empty">Aún no guardas ninguna. Al terminar una carrera, toca "Guardar repetición".</p>
+  <div class="mylist" id="tp-list"></div>
+</section>
+
+<section id="editor" class="screen">
+  <canvas id="ed-view"></canvas>
+  <header><button class="back" id="ed-back">Listo</button><input type="text" id="ed-name" maxlength="24" autocomplete="off" aria-label="Nombre de la pista"><b id="ed-len"></b>
+    <div class="edtools"><button id="ed-undo">Deshacer</button><button id="ed-redo">Rehacer</button><button id="ed-3d">Ver en 3D</button></div></header>
+  <div class="edside"><div class="seg" id="ed-modes" role="group" aria-label="Herramienta"><button data-m="mover">Forma</button><button data-m="dibujar">Dibujar</button><button data-m="piezas">Piezas</button></div><div id="ed-panel"></div></div>
+  <footer><p id="ed-status" role="status"></p><button id="ed-fix">Arreglar</button><button id="ed-test" class="cta">Probar</button></footer>
+</section>
+
+<section id="code" class="screen sheet"><div class="panel"><h2 id="cd-title"></h2><p id="cd-text"></p><textarea id="cd-box" rows="5" spellcheck="false" autocomplete="off" aria-label="Código de la pista"></textarea><p id="cd-msg" role="status"></p>
+  <div class="btns"><button class="cta" id="cd-ok"></button><button data-close>Cerrar</button></div></div></section>
+
+<section id="controls" class="screen sheet"><div class="panel"><h2>Controles</h2>
+  <div class="seg" id="k-scope" role="group" aria-label="Quién juega"></div>
+  <p id="k-hint">Toca una tecla para cambiarla.</p>
+  <div class="keys" id="keylist"></div>
+  <div class="btns kfoot"><button id="k-reset">Volver a las de siempre</button><p id="k-msg" role="status"></p></div>
+  <p class="tip"><b>Derrape:</b> mantén <kbd data-key="drift"></kbd> en una curva y suelta cuando las chispas cambien de color. Azul, naranja, magenta: cada nivel da más impulso.</p>
+  <p class="tip"><b>Acrobacias:</b> en el aire, pulsa <kbd data-key="drift"></kbd>. Con dirección giras de lado; sin dirección haces mortal. Cae bien y ganas energía.</p>
+  <p class="tip"><b>Transformación:</b> con <kbd data-key="transform"></kbd> en el aire abres las alas y planeas; en el suelo flotas y cruzas vacíos. Gasta el núcleo, que se recarga rodando.</p>
+  <p class="tip"><b>Chaos Moment:</b> llena la barra con maniobras variadas y pulsa <kbd data-key="ability"></kbd>. Repetir la misma acción cada vez vale menos.</p>
+  <p class="tip"><b>Salida perfecta:</b> acelera justo cuando se enciende la última luz.</p>
+  <button class="cta" data-close>Entendido</button></div></section>
+
+<section id="settings" class="screen sheet"><div class="panel"><h2>Ajustes</h2>
+  <div class="row"><span>Calidad gráfica</span><div class="seg" id="s-quality"></div></div>
+  <div class="row"><span>Ayuda de dirección</span><div class="seg" id="s-assist"></div></div>
+  <div class="row"><span>Movimiento de cámara</span><div class="seg" id="s-motion"></div></div>
+  <label class="row"><span>Semilla de eventos <small>(vacía: al azar)</small></span><input type="text" id="s-seed" inputmode="numeric" maxlength="9" autocomplete="off"></label>
+  <label class="row"><span>Volumen general</span><input type="range" id="v-master" min="0" max="1" step=".05"></label>
+  <label class="row"><span>Música</span><input type="range" id="v-music" min="0" max="1" step=".05"></label>
+  <label class="row"><span>Efectos</span><input type="range" id="v-sfx" min="0" max="1" step=".05"></label>
+  <button class="cta" data-close>Listo</button></div></section>
+
+<section id="loading" class="screen"><h2 id="ld-name"></h2><p id="ld-tag"></p><div class="bar"><span id="ldbar"></span></div><p id="ld-tip" class="tip"></p></section>
+
+<section id="hud" class="screen">
+  <div id="h-pos"><b id="h-place">6</b><span>de <em id="h-total">6</em></span></div>
+  <div id="h-lap"><span>Vuelta <b id="h-lapn">1/3</b></span><time id="h-time">0:00.000</time><small id="h-best"></small></div>
+  <canvas id="h-map" width="360" height="360"></canvas>
+  <ol id="h-rank"></ol>
+  <div id="h-item"><svg viewBox="0 0 24 24" id="h-icon"></svg><span id="h-iname"></span><kbd data-key="power"></kbd></div>
+  <div id="h-speed"><svg viewBox="0 0 220 150"><path class="t" d="M22 138A92 92 0 1 1 198 138"/><path class="v" id="g-speed" pathLength="100" d="M22 138A92 92 0 1 1 198 138"/><path class="t e" d="M41 134A72 72 0 1 1 179 134"/><path class="n" id="g-turbo" pathLength="100" d="M41 134A72 72 0 1 1 179 134"/></svg><b id="h-kmh">0</b><span>km/h</span></div>
+  <div id="h-flow"><span id="h-abil"></span><div class="fb"><i id="g-flow"></i></div><kbd data-key="ability"></kbd><div class="fb core"><i id="g-core"></i></div><kbd id="k-core" data-key="transform"></kbd></div>
+  <div id="h-combo"><span id="h-move"></span><b><em id="h-pts"></em><i id="h-mult"></i></b><div class="fb"><i id="g-combo"></i></div></div>
+  <div id="h-event"><b id="h-evname"></b><span id="h-evtext"></span><i id="g-event"></i></div>
+  <div id="h-radio"><b id="h-rname"></b><span id="h-rtext"></span></div>
+  <div id="h-drift"><i></i><i></i><i></i></div>
+  <div id="h-turn"><svg viewBox="0 0 60 40"><path d="M4 4l16 16L4 36M22 4l16 16-16 16M40 4l16 16-16 16"/></svg></div>
+  <div id="h-toast" aria-live="polite"></div><div id="h-big"></div><div id="h-card"><strong></strong><span></span></div>
+  <div id="duo"></div>
+  <div id="touch"><button data-hold="left" aria-label="Izquierda">&#8249;</button><button data-hold="right" aria-label="Derecha">&#8250;</button><button data-hold="brake">Freno</button><button data-hold="drift">Derrape</button><button data-hold="turbo">Turbo</button><button data-tap="power">Poder</button><button data-tap="ability">Chaos</button><button data-tap="transform">Modo</button><button data-tap="pause">Pausa</button></div>
+</section>
+
+<section id="pause" class="screen sheet"><div class="panel slim"><h2>Pausa</h2><button class="cta" id="p-go">Continuar</button><button id="p-restart">Reiniciar carrera</button><button id="p-photo">Modo foto</button><button id="p-controls">Controles</button><button id="p-settings">Ajustes</button><button id="p-quit">Salir al menú</button></div></section>
+
+<section id="photo" class="screen"><div class="pbar"><span id="ph-msg">Arrastra para girar, rueda para acercar</span><button class="cta" id="ph-save">Guardar foto</button><button id="ph-back">Volver</button></div></section>
+
+<section id="replay" class="screen"><span id="rp-label"></span><div class="rpbar">
+  <div class="rpline"><div id="rp-marks"></div><input type="range" id="rp-seek" min="0" step=".01" aria-label="Posición en la repetición"></div>
+  <div class="rprow"><button id="rp-play" class="cta">Pausar</button><span id="rp-time"></span><div class="seg" id="rp-speed" role="group" aria-label="Velocidad"></div>
+  <button id="rp-sum">Mejores momentos</button><button id="rp-cam">Director</button>
+  <div class="seg rpcar"><button id="rp-prev" aria-label="Carro anterior">&#8249;</button><span id="rp-car"></span><button id="rp-next" aria-label="Carro siguiente">&#8250;</button></div>
+  <button id="rp-save">Guardar</button><button id="rp-exit">Salir</button></div></div></section>
+
+<section id="results" class="screen"><div class="res"><p id="r-sub"></p><h2 id="r-title"></h2><ol id="r-list"></ol><dl id="r-stats" class="facts"></dl><p id="r-pay"></p><div class="btns"><button class="cta" id="r-again">Otra vez</button><button id="r-replay">Ver repetición</button><button id="r-save">Guardar repetición</button><button id="r-next">Siguiente circuito</button><button id="r-menu">Menú</button></div></div></section>
+
+<noscript>Este juego necesita JavaScript.</noscript>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

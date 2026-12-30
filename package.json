@@ -1,0 +1,14 @@
+{
+  "name": "velocity-chaos",
+  "version": "2.3.0",
+  "private": true,
+  "type": "module",
+  "description": "Velocity Chaos: Beyond Speed - carreras arcade 3D en el navegador",
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "test": "node --test tests/*.test.js",
+    "cars": "python blender/build_cars.py",
+    "embed": "node tools/embed.mjs"
+  },
+  "dependencies": { "three": "0.186.1" }
+}

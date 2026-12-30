@@ -1,0 +1,5 @@
+// El menú cabe completo en once tamaños de pantalla: node tests/menu.mjs
+import { createRequire } from 'node:module'; const { chromium } = createRequire(import.meta.url)('playwright');
+const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+for (const [w, h, t] of [[1920,1080],[1366,768],[1366,650],[1280,720],[1024,600],[960,540],[844,390,1],[667,375,1],[390,844,1],[375,667,1],[360,640,1]]) { const c = await b.newContext({ viewport: { width: w, height: h }, isMobile: !!t, hasTouch: !!t }), p = await c.newPage(); await p.addInitScript(() => localStorage.setItem('velocity-chaos-v1', '{"quality":"baja"}')); await p.goto('http://localhost:5173/'); await p.waitForFunction(() => window.VC?.mode === 'menu');
+ console.log(w, h, await p.evaluate(() => [...document.querySelectorAll('#home button')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && (r.bottom > innerHeight || r.right > innerWidth || r.top < 0); }).map((e) => e.textContent).join() || 'ok')); await c.close(); } await b.close();
